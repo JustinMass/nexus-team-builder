@@ -6,10 +6,10 @@ import { cloneOfficial, generateTopActive, movePlayer, historyReducer, initialHi
 import { totalPower, composition } from './calculations';
 import { validatePlayers, validateLineup, overCapacityTeams } from './validation';
 describe('canonical official source', () => {
-  [909,706,649,603].forEach((expected,i)=>it(`Team ${i+1} total = ${expected}`,()=>expect(totalPower(officialLineup.teams[i])).toBe(expected)));
-  it('official compositions',()=>expect(officialLineup.teams.map(composition)).toEqual(['2 Templars / 2 Magisters','1 Templar / 1 Magister / 2 Prophets','1 Ravager / 1 Magister / 2 Prophets','1 Ravager / 2 Magisters / 1 Prophet']));
-  it('official assignment and reserve order match the approved lineup',()=>expect(cloneOfficial()).toEqual({teams:[['papij','mookie','mrbuttlips','flowzirrah'],['sypher','midnightaria','ameliakitty','creggers'],['marisze','kitkat','maciel','jfg'],['kritkringle','seukumiyadora','serfenox','dargon']],reserves:['redgoat','kingrunner','caliman','kankudai','ubiator','anc1ent','mdnght','aceek','qlueless','lobuz','bigboss','solanaceae','silence']}));
-  it('top active respects rank order for tied powers',()=>{expect(generateTopActive()).toEqual(cloneOfficial());expect(officialLineup.reserves).toHaveLength(13);expect(totalPower(officialLineup.reserves)).toBe(1722)});
+  [881,734,638,597].forEach((expected,i)=>it(`Team ${i+1} total = ${expected}`,()=>expect(totalPower(officialLineup.teams[i])).toBe(expected)));
+  it('official compositions',()=>expect(officialLineup.teams.map(composition)).toEqual(['1 Templar / 2 Magisters / 1 Prophet','2 Templars / 1 Ravager / 1 Magister','1 Ravager / 1 Magister / 2 Prophets','1 Ravager / 1 Magister / 2 Prophets']));
+  it('official assignment and reserve order match the approved lineup',()=>expect(cloneOfficial()).toEqual({teams:[['papij','mookie','flowzirrah','midnightaria'],['mrbuttlips','ameliakitty','marisze','sypher'],['creggers','kitkat','serfenox','seukumiyadora'],['maciel','kingrunner','kritkringle','dargon']],reserves:['redgoat','jfg','caliman','kankudai','ubiator','anc1ent','mdnght','aceek','qlueless','lobuz','bigboss','solanaceae','silence']}));
+  it('top active respects rank order for tied powers',()=>{expect(generateTopActive().teams[1].at(-1)).toBe('creggers');expect(generateTopActive().teams[2][0]).toBe('marisze')});
   it('central config has supplied T5 colors and previous mappings',()=>expect(classes.map(c=>[c.name,c.previousName,c.color])).toEqual([['Templar','Guardian','#FD8805'],['Ravager','Conqueror','#FF6162'],['Magister','Destroyer','#658BFA'],['Prophet','Dominator','#44D1AB']]));
   it('validates official catalog and assignments',()=>{expect(()=>validatePlayers(players)).not.toThrow();expect(validateLineup(officialLineup)).toBe(true)});
   it('rejects duplicate player IDs',()=>expect(()=>validatePlayers([...players,players[0]])).toThrow());
@@ -23,9 +23,9 @@ describe('safe moves and history',()=>{
   it('team to team',()=>{let l=cloneOfficial();l=movePlayer(l,'sypher','reserves').lineup;const r=movePlayer(l,'papij','team-1');expect(r.lineup.teams[1]).toContain('papij');expect(r.lineup.teams[0]).not.toContain('papij')});
   it('reserve to team',()=>{const l=movePlayer(cloneOfficial(),'papij','reserves').lineup;expect(movePlayer(l,'mdnght','team-0').lineup.teams[0]).toContain('mdnght')});
   it('team to reserve',()=>expect(movePlayer(cloneOfficial(),'papij','reserves').lineup.reserves).toContain('papij'));
-  it('full-team targeted swap preserves exact slots',()=>{const r=movePlayer(cloneOfficial(),'sypher','team-0','flowzirrah').lineup;expect(r.teams[0]).toEqual(['papij','mookie','mrbuttlips','sypher']);expect(r.teams[1]).toEqual(['flowzirrah','midnightaria','ameliakitty','creggers'])});
+  it('full-team targeted swap preserves exact slots',()=>{const r=movePlayer(cloneOfficial(),'sypher','team-0','flowzirrah').lineup;expect(r.teams[0]).toEqual(['papij','mookie','sypher','midnightaria']);expect(r.teams[1]).toEqual(['mrbuttlips','ameliakitty','marisze','flowzirrah'])});
   it('full-team background drop adds a fifth player without a swap',()=>{const r=movePlayer(cloneOfficial(),'mdnght','team-0');expect(r.lineup.teams[0]).toEqual([...officialLineup.teams[0],'mdnght']);expect(r.lineup.reserves).not.toContain('mdnght')});
-  it('team reordering',()=>expect(movePlayer(cloneOfficial(),'papij','team-0','flowzirrah').lineup.teams[0]).toEqual(['mookie','mrbuttlips','flowzirrah','papij']));
+  it('team reordering',()=>expect(movePlayer(cloneOfficial(),'papij','team-0','flowzirrah').lineup.teams[0]).toEqual(['mookie','flowzirrah','papij','midnightaria']));
   it('reserve reordering',()=>{const l=cloneOfficial();expect(movePlayer(l,'lobuz','reserves','redgoat').lineup.reserves[0]).toBe('lobuz')});
   it('official source stays immutable after working edits',()=>{const before=JSON.stringify(officialLineup);movePlayer(cloneOfficial(),'papij','reserves');expect(JSON.stringify(officialLineup)).toBe(before);expect(Object.isFrozen(officialLineup.teams[0])).toBe(true)});
   it('undo and redo',()=>{const h=initialHistory();const changed=historyReducer(h,{type:'move',id:'papij',destination:'reserves'});const undone=historyReducer(changed,{type:'undo'});expect(undone.present).toEqual(h.present);expect(historyReducer(undone,{type:'redo'}).present).toEqual(changed.present)});

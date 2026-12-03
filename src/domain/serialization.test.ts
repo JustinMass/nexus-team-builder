@@ -15,8 +15,8 @@ it('malformed URL falls back to saved draft with warning',()=>{const s=storage()
 it('oversized shared input rejects',()=>expect(decodeShare('#lineup='+ 'x'.repeat(10001))).toBeUndefined());
 it('unknown IDs in hash reject',()=>{const l=cloneOfficial();l.teams[0][0]='ghost';expect(decodeShare(encodeShare(l))).toBeUndefined()});
 it('shared URL takes precedence without reading persisted draft',()=>{const s=storage();saveDraft(s,movePlayer(cloneOfficial(),'papij','reserves').lineup);expect(loadInitial(encodeShare(cloneOfficial()),s).mode).toBe('shared');expect(loadInitial(encodeShare(cloneOfficial()),s).lineup).toEqual(cloneOfficial())});
-it('Discord includes computed totals/classes',()=>{const d=discordExport(cloneOfficial());expect(d).toContain('Team 1 — 909.0M Total');expect(d).toContain('2 Templars / 2 Magisters');expect(d).toContain(':blue_circle: **PapiJ** — 265.0M — Magister')});
-it('Discord reflects edited visible lineup',()=>{const d=discordExport(movePlayer(cloneOfficial(),'papij','reserves').lineup);expect(d).toContain('Team 1 — 644.0M Total');expect(d.slice(d.indexOf('Reserve Pool'))).toContain('**PapiJ**')});
+it('Discord includes computed totals/classes',()=>{const d=discordExport(cloneOfficial());expect(d).toContain('Team 1 — 881.0M Total');expect(d).toContain('1 Templar / 2 Magisters / 1 Prophet');expect(d).toContain(':blue_circle: **PapiJ** — 265.0M — Magister')});
+it('Discord reflects edited visible lineup',()=>{const d=discordExport(movePlayer(cloneOfficial(),'papij','reserves').lineup);expect(d).toContain('Team 1 — 616.0M Total');expect(d.slice(d.indexOf('Reserve Pool'))).toContain('**PapiJ**')});
 it('composition singular and plural grammar for all classes',()=>{expect(composition(['mrbuttlips','qlueless','papij','midnightaria'])).toBe('1 Templar / 1 Ravager / 1 Magister / 1 Prophet');expect(composition(['mrbuttlips','flowzirrah','qlueless','marisze','papij','mookie','midnightaria','maciel'])).toBe('2 Templars / 2 Ravagers / 2 Magisters / 2 Prophets')});
 it('December Discord export preserves Cyrillic and updated classes',()=>{
   const output=discordExport(cloneOfficial());
