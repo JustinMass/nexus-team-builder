@@ -6,10 +6,10 @@ import { cloneOfficial, generateTopActive, movePlayer, historyReducer, initialHi
 import { totalPower, composition } from './calculations';
 import { validatePlayers, validateLineup, overCapacityTeams } from './validation';
 describe('canonical official source', () => {
-  [364.6,345.9,309.7,276.0].forEach((expected,i)=>it(`Team ${i+1} total = ${expected}`,()=>expect(totalPower(officialLineup.teams[i])).toBe(expected)));
-  it('official compositions',()=>expect(officialLineup.teams.map(composition)).toEqual(['1 Templar / 1 Ravager / 1 Magister / 1 Prophet','1 Templar / 1 Ravager / 1 Magister / 1 Prophet','1 Templar / 2 Magisters / 1 Prophet','1 Templar / 1 Magister / 2 Prophets']));
-  it('official assignment and reserve order match the approved lineup',()=>expect(cloneOfficial()).toEqual({teams:[['papij','flowzirrah','midnightaria','marisze'],['mookie','mrbuttlips','seukumiyadora','creggers'],['ameliakitty','sypher','kereschar','kitkat'],['maciel','serfenox','critify','kevon']],reserves:['lobuz','mdnght','kingrunner','dargon','anc1ent','ksha','aceek','redgoat','silence','kankudai','ubiator','bigboss','tombomb','solanaceae','caliman','demonchi','kevinweb','azalyx','gwenivera','logi','bilbo','jfg']}));
-  it('top active skips inactive and includes critify 16th',()=>{const ids=generateTopActive().teams.flat();expect(ids).not.toContain('morganna');expect(ids[15]).toBe('critify')});
+  [909,706,649,603].forEach((expected,i)=>it(`Team ${i+1} total = ${expected}`,()=>expect(totalPower(officialLineup.teams[i])).toBe(expected)));
+  it('official compositions',()=>expect(officialLineup.teams.map(composition)).toEqual(['2 Templars / 2 Magisters','1 Templar / 1 Magister / 2 Prophets','1 Ravager / 1 Magister / 2 Prophets','1 Ravager / 2 Magisters / 1 Prophet']));
+  it('official assignment and reserve order match the approved lineup',()=>expect(cloneOfficial()).toEqual({teams:[['papij','mookie','mrbuttlips','flowzirrah'],['sypher','midnightaria','ameliakitty','creggers'],['marisze','kitkat','maciel','jfg'],['kritkringle','seukumiyadora','serfenox','dargon']],reserves:['redgoat','kingrunner','caliman','kankudai','ubiator','anc1ent','mdnght','aceek','qlueless','lobuz','bigboss','solanaceae','silence']}));
+  it('top active respects rank order for tied powers',()=>{expect(generateTopActive()).toEqual(cloneOfficial());expect(officialLineup.reserves).toHaveLength(13);expect(totalPower(officialLineup.reserves)).toBe(1722)});
   it('central config has supplied T5 colors and previous mappings',()=>expect(classes.map(c=>[c.name,c.previousName,c.color])).toEqual([['Templar','Guardian','#FD8805'],['Ravager','Conqueror','#FF6162'],['Magister','Destroyer','#658BFA'],['Prophet','Dominator','#44D1AB']]));
   it('validates official catalog and assignments',()=>{expect(()=>validatePlayers(players)).not.toThrow();expect(validateLineup(officialLineup)).toBe(true)});
   it('rejects duplicate player IDs',()=>expect(()=>validatePlayers([...players,players[0]])).toThrow());
@@ -20,24 +20,26 @@ describe('canonical official source', () => {
   it('flags overfilled teams for export but accepts the draft',()=>{const l=cloneOfficial();l.teams[0].push(l.reserves.shift()!);expect(validateLineup(l)).toBe(true);expect(overCapacityTeams(l)).toEqual([1])});
 });
 describe('safe moves and history',()=>{
-  it('team to team',()=>{let l=cloneOfficial();l=movePlayer(l,'mookie','reserves').lineup;const r=movePlayer(l,'papij','team-1');expect(r.lineup.teams[1]).toContain('papij');expect(r.lineup.teams[0]).not.toContain('papij')});
+  it('team to team',()=>{let l=cloneOfficial();l=movePlayer(l,'sypher','reserves').lineup;const r=movePlayer(l,'papij','team-1');expect(r.lineup.teams[1]).toContain('papij');expect(r.lineup.teams[0]).not.toContain('papij')});
   it('reserve to team',()=>{const l=movePlayer(cloneOfficial(),'papij','reserves').lineup;expect(movePlayer(l,'mdnght','team-0').lineup.teams[0]).toContain('mdnght')});
   it('team to reserve',()=>expect(movePlayer(cloneOfficial(),'papij','reserves').lineup.reserves).toContain('papij'));
-  it('full-team targeted swap preserves exact slots',()=>{const r=movePlayer(cloneOfficial(),'mookie','team-0','flowzirrah').lineup;expect(r.teams[0]).toEqual(['papij','mookie','midnightaria','marisze']);expect(r.teams[1]).toEqual(['flowzirrah','mrbuttlips','seukumiyadora','creggers'])});
+  it('full-team targeted swap preserves exact slots',()=>{const r=movePlayer(cloneOfficial(),'sypher','team-0','flowzirrah').lineup;expect(r.teams[0]).toEqual(['papij','mookie','mrbuttlips','sypher']);expect(r.teams[1]).toEqual(['flowzirrah','midnightaria','ameliakitty','creggers'])});
   it('full-team background drop adds a fifth player without a swap',()=>{const r=movePlayer(cloneOfficial(),'mdnght','team-0');expect(r.lineup.teams[0]).toEqual([...officialLineup.teams[0],'mdnght']);expect(r.lineup.reserves).not.toContain('mdnght')});
-  it('team reordering',()=>expect(movePlayer(cloneOfficial(),'papij','team-0','flowzirrah').lineup.teams[0]).toEqual(['flowzirrah','papij','midnightaria','marisze']));
-  it('reserve reordering',()=>{const l=cloneOfficial();expect(movePlayer(l,'redgoat','reserves','lobuz').lineup.reserves[0]).toBe('redgoat')});
+  it('team reordering',()=>expect(movePlayer(cloneOfficial(),'papij','team-0','flowzirrah').lineup.teams[0]).toEqual(['mookie','mrbuttlips','flowzirrah','papij']));
+  it('reserve reordering',()=>{const l=cloneOfficial();expect(movePlayer(l,'lobuz','reserves','redgoat').lineup.reserves[0]).toBe('lobuz')});
   it('official source stays immutable after working edits',()=>{const before=JSON.stringify(officialLineup);movePlayer(cloneOfficial(),'papij','reserves');expect(JSON.stringify(officialLineup)).toBe(before);expect(Object.isFrozen(officialLineup.teams[0])).toBe(true)});
   it('undo and redo',()=>{const h=initialHistory();const changed=historyReducer(h,{type:'move',id:'papij',destination:'reserves'});const undone=historyReducer(changed,{type:'undo'});expect(undone.present).toEqual(h.present);expect(historyReducer(undone,{type:'redo'}).present).toEqual(changed.present)});
   it('reset official clears history and reserves inactive',()=>{const h=historyReducer(historyReducer(initialHistory(),{type:'move',id:'papij',destination:'reserves'}),{type:'reset'});expect(h.present).toEqual(cloneOfficial());expect(h.mode).toBe('official');expect(h.past).toEqual([])});
   it('failed moves do not switch official to custom',()=>expect(historyReducer(initialHistory(),{type:'move',id:'ghost',destination:'team-0'}).mode).toBe('official'));
 });
-it('November ranking has unique IDs and ranks, with corrected classes',()=>{
+it('December ranking has unique IDs and ranks, with corrected classes',()=>{
   const ranked=players.filter(p=>p.status==='active');
-  expect(ranked.map(p=>p.rank)).toEqual(Array.from({length:38},(_,i)=>i+1));
-  expect(new Set(players.map(p=>p.id)).size).toBe(38);
-  expect(playerById.critify.rank).toBe(16);
+  expect(ranked.map(p=>p.rank)).toEqual(Array.from({length:29},(_,i)=>i+1));
+  expect(new Set(players.map(p=>p.id)).size).toBe(29);
+  expect(playerById.kritkringle).toMatchObject({rank:13,name:'KritKringle',power:155});
+  expect(playerById.qlueless).toMatchObject({rank:25,name:'Qlueless',power:130});
+  expect(Object.hasOwn(playerById,'critify')).toBe(false);
   expect(playerById.ameliakitty.class).toBe('templar');
   expect(playerById.caliman.class).toBe('magister');
-  expect(playerById.ubiator).toMatchObject({rank:28,name:'убиатор'});
+  expect(playerById.ubiator).toMatchObject({rank:21,name:'убиатор'});
 });

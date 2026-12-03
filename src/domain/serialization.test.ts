@@ -15,18 +15,17 @@ it('malformed URL falls back to saved draft with warning',()=>{const s=storage()
 it('oversized shared input rejects',()=>expect(decodeShare('#lineup='+ 'x'.repeat(10001))).toBeUndefined());
 it('unknown IDs in hash reject',()=>{const l=cloneOfficial();l.teams[0][0]='ghost';expect(decodeShare(encodeShare(l))).toBeUndefined()});
 it('shared URL takes precedence without reading persisted draft',()=>{const s=storage();saveDraft(s,movePlayer(cloneOfficial(),'papij','reserves').lineup);expect(loadInitial(encodeShare(cloneOfficial()),s).mode).toBe('shared');expect(loadInitial(encodeShare(cloneOfficial()),s).lineup).toEqual(cloneOfficial())});
-it('Discord includes computed totals/classes',()=>{const d=discordExport(cloneOfficial());expect(d).toContain('Team 1 — 364.6M Total');expect(d).toContain('1 Templar / 1 Ravager / 1 Magister / 1 Prophet');expect(d).toContain(':blue_circle: **PapiJ** — 119.0M — Magister')});
-it('Discord reflects edited visible lineup',()=>{const d=discordExport(movePlayer(cloneOfficial(),'papij','reserves').lineup);expect(d).toContain('Team 1 — 245.6M Total');expect(d.slice(d.indexOf('Reserve Pool'))).toContain('**PapiJ**')});
-it('composition singular and plural grammar for all classes',()=>{expect(composition(['mrbuttlips','ksha','papij','midnightaria'])).toBe('1 Templar / 1 Ravager / 1 Magister / 1 Prophet');expect(composition(['mrbuttlips','flowzirrah','ksha','marisze','papij','mookie','midnightaria','maciel'])).toBe('2 Templars / 2 Ravagers / 2 Magisters / 2 Prophets')});
-it('November Discord export preserves Cyrillic and updated classes',()=>{
+it('Discord includes computed totals/classes',()=>{const d=discordExport(cloneOfficial());expect(d).toContain('Team 1 — 909.0M Total');expect(d).toContain('2 Templars / 2 Magisters');expect(d).toContain(':blue_circle: **PapiJ** — 265.0M — Magister')});
+it('Discord reflects edited visible lineup',()=>{const d=discordExport(movePlayer(cloneOfficial(),'papij','reserves').lineup);expect(d).toContain('Team 1 — 644.0M Total');expect(d.slice(d.indexOf('Reserve Pool'))).toContain('**PapiJ**')});
+it('composition singular and plural grammar for all classes',()=>{expect(composition(['mrbuttlips','qlueless','papij','midnightaria'])).toBe('1 Templar / 1 Ravager / 1 Magister / 1 Prophet');expect(composition(['mrbuttlips','flowzirrah','qlueless','marisze','papij','mookie','midnightaria','maciel'])).toBe('2 Templars / 2 Ravagers / 2 Magisters / 2 Prophets')});
+it('December Discord export preserves Cyrillic and updated classes',()=>{
   const output=discordExport(cloneOfficial());
-  expect(output).toContain('**убиатор** — 62.1M — Ravager');
-  expect(output).toContain('**AmeliaKitty** — 76.1M — Templar');
-  expect(output).toContain('**Caliman** — 59.1M — Magister');
+  expect(output).toContain('**убиатор** — 134.0M — Ravager');
+  expect(output).toContain('**AmeliaKitty** — 172.0M — Templar');
+  expect(output).toContain('**Caliman** — 136.0M — Magister');
 });
 it('removed roster IDs invalidate drafts and shared hashes safely',()=>{
-  const s=storage(), stale=cloneOfficial();
-  stale.reserves.push('morganna');
+  const s=storage(), stale={teams:[['papij','flowzirrah','midnightaria','marisze'],['mookie','mrbuttlips','seukumiyadora','creggers'],['ameliakitty','sypher','kereschar','kitkat'],['maciel','serfenox','critify','kevon']],reserves:['lobuz','mdnght','kingrunner','dargon','anc1ent','ksha','aceek','redgoat','silence','kankudai','ubiator','bigboss','tombomb','solanaceae','caliman','demonchi','kevinweb','azalyx','gwenivera','logi','bilbo','jfg']};
   s.setItem(storageKey,serializeDraft(stale));
   const hash=encodeShare(stale);
   expect(decodeShare(hash)).toBeUndefined();
